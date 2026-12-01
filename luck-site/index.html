@@ -179,6 +179,7 @@
   <div class="tabs" id="mainTabs">
     <button data-view="numView" class="on">🔢 数字能量</button>
     <button data-view="dreamView">🌙 周公解梦</button>
+    <button data-view="fortuneView">🔮 每周运势</button>
   </div>
 
   <div id="numView">
@@ -322,6 +323,8 @@
       </details>
     </div>
   </div><!-- /dreamView -->
+
+  <div id="fortuneView" hidden></div><!-- 内容由 fortune.js 生成 -->
 </div>
 
 <script>
@@ -1711,13 +1714,19 @@ $('micBtn').onclick = () => {
 // 主页签切换
 $('mainTabs').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  [...$('mainTabs').children].forEach(x => x.classList.toggle('on', x === b));
-  $('numView').hidden = b.dataset.view !== 'numView';
-  $('dreamView').hidden = b.dataset.view !== 'dreamView';
+  [...$('mainTabs').children].forEach(x => {
+    x.classList.toggle('on', x === b);
+    const v = $(x.dataset.view); if (v) v.hidden = x !== b;
+  });
   try { localStorage.setItem('luckView', b.dataset.view); } catch (err) {}
 });
-try { if (localStorage.getItem('luckView') === 'dreamView') $('mainTabs').children[1].click(); } catch (e) {}
+try {
+  const saved = localStorage.getItem('luckView');
+  const btn = [...$('mainTabs').children].find(x => x.dataset.view === saved);
+  if (btn && saved !== 'numView') btn.click();
+} catch (e) {}
 renderDiary();
 </script>
+<script src="fortune.js?v=1" charset="utf-8"></script>
 </body>
 </html>
