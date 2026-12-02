@@ -253,6 +253,76 @@ const EL_LUCK = [
   { color: '黑色、蓝色', dir: '北方', num: '1、6', act: '多喝水、游泳或亲近水边、安静思考' }];
 const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
 
+// ---------- 每日细解 ----------
+// 地支关系：六合 / 三合 / 冲 / 刑 / 害
+function branchRel(a, b) {
+  if ((a + b) % 12 === 1) return '六合';
+  if (Math.abs(a - b) === 6) return '冲';
+  const XING = ['0-3', '3-0', '2-5', '5-8', '8-2', '1-10', '10-7', '7-1'];
+  if (XING.includes(a + '-' + b) || XING.includes(b + '-' + a) || (a === b && [4, 6, 9, 11].includes(a))) return '刑';
+  if ((a + b) % 12 === 7) return '害';
+  if (a !== b && a % 4 === b % 4) return '三合';
+  return null;
+}
+const POS_WHO = { year: '长辈、家人或社交圈', month: '工作、上司同事或父母兄弟', day: '伴侣、亲密的人或你自己的身心', hour: '下属、孩子或手上的计划' };
+const REL_TEXT = {
+  六合: p => ({ year: '和长辈、家人或老朋友关系融洽，可能收到他们的好消息或帮助。',
+    month: '工作上有人愿意配合你，适合请同事或上司帮忙、谈合作。',
+    day: '和伴侣或亲近的人感情升温，单身的人容易遇到聊得来的人。',
+    hour: '下属、孩子或手上的计划有好进展，事情比预期顺。' })[p],
+  三合: p => `和${POS_WHO[p]}合拍，大家想法一致，适合一起推动事情。`,
+  冲: p => ({ year: '家中长辈或家族事务可能要你操心，也可能有出行、搬动的事。',
+    month: '工作上可能有临时变动、计划被打乱，或和同事意见不合。',
+    day: '和伴侣或亲近的人容易为小事拌嘴；自己情绪起伏大，注意睡眠和肠胃。',
+    hour: '下属或孩子的事让你分心，手上计划可能要改期。' })[p],
+  刑: p => `${POS_WHO[p]}方面容易有误会或是非，说话留余地，文件多检查一遍。`,
+  害: p => `和${POS_WHO[p]}之间可能有暗中不满或被误解，别轻信传言，有话当面讲清楚。`
+};
+const SHENSHA = {
+  天乙贵人: { w: 1, tip: '容易遇到愿意帮你的人，适合求助、谈事情、见重要人物。',
+    hit: (ch, b) => [[1, 7], [0, 8], [11, 9], [11, 9], [1, 7], [0, 8], [1, 7], [6, 2], [5, 3], [5, 3]][ch.dm].includes(b) },
+  文昌: { w: .5, tip: '头脑清楚，适合读书考试、写报告、签文件。',
+    hit: (ch, b) => [5, 6, 8, 9, 8, 9, 11, 0, 2, 3][ch.dm] === b },
+  禄神: { w: .5, tip: '工作或收入有着落，努力能换来实际回报。',
+    hit: (ch, b) => [2, 3, 5, 6, 5, 6, 8, 9, 11, 0][ch.dm] === b },
+  桃花: { w: 0, tip: '人缘和异性缘变好，单身的人可能有心动对象，有伴的人注意分寸。',
+    hit: (ch, b) => [ch.pillars.year[1], ch.pillars.day[1]].some(x => [9, 6, 3, 0][x % 4] === b) },
+  驿马: { w: 0, tip: '容易有出差、外出、搬动或临时奔波，出门前多检查一遍。',
+    hit: (ch, b) => [ch.pillars.year[1], ch.pillars.day[1]].some(x => [2, 11, 8, 5][x % 4] === b) },
+  羊刃: { w: -.5, tip: '冲劲强但容易急躁，小心刀具、运动受伤和冲动消费。',
+    hit: (ch, b) => [3, 2, 6, 5, 6, 5, 9, 8, 0, 11][ch.dm] === b }
+};
+const SHENSHA_ORDER = ['天乙贵人', '文昌', '禄神', '桃花', '驿马', '羊刃'];
+const GOD_DAY = {
+  比肩: { tag: '朋友多、自己作主', may: ['朋友或同学约你见面、找你帮忙', '同事之间暗中比较、抢表现', '想自己作主，不太想被别人安排'],
+    yi: '团队合作、运动、和朋友聚', ji: '借钱给人、固执己见' },
+  劫财: { tag: '小心破财', may: ['有意外开销，例如请客、人情、修东西', '有人想分你的资源或功劳', '一时冲动想买不需要的东西'],
+    yi: '记账、守住预算、运动发泄', ji: '投资、借贷、合伙签约' },
+  食神: { tag: '享受与灵感', may: ['有口福，可能有人请吃饭或聚餐', '灵感多，适合写东西、做手工、拍照', '和孩子或晚辈相处愉快'],
+    yi: '美食、休闲、创作、约会', ji: '太懒散、一直拖延' },
+  伤官: { tag: '想法多、要慎言', may: ['忍不住想说真话，容易得罪人', '对上司或规矩感到不满', '适合表现才艺、提出新点子'],
+    yi: '创意、表达、学新技能', ji: '顶撞上司、网上争论、签重要合约' },
+  偏财: { tag: '意外之财', may: ['可能有额外收入、奖金或生意机会', '应酬变多，认识新朋友', '看到想买的东西，或有人推荐投资'],
+    yi: '拓展人脉、谈生意、做推广', ji: '赌博、高风险投机' },
+  正财: { tag: '稳稳赚', may: ['处理钱的事很顺，例如收账、缴费、比价', '工作上的付出看得到回报', '适合整理预算、规划储蓄'],
+    yi: '理财、收账、踏实做事', ji: '贪快求捷径、拖欠款项' },
+  七杀: { tag: '压力与挑战', may: ['突然来了临时任务，或被人催、被挑剔', '可能遇到态度强势的人', '身体比较容易疲劳'],
+    yi: '处理难题、运动释放压力', ji: '正面冲突、冒险、熬夜' },
+  正官: { tag: '被看见的一天', may: ['有机会被上司注意或肯定', '需要按流程办事、守规矩', '适合处理公文、法律或手续'],
+    yi: '面试、汇报、办手续', ji: '迟到、违规、走捷径' },
+  偏印: { tag: '独处与思考', may: ['想一个人静静，思绪特别多', '对玄学、心理学或研究类话题感兴趣', '容易多疑、想太多'],
+    yi: '研究、进修、冥想、早点休息', ji: '钻牛角尖、饮食不规律' },
+  正印: { tag: '贵人照顾', may: ['长辈或前辈主动照顾你', '可能收到好消息、证书或重要文件', '适合学习、休养身体'],
+    yi: '学习、考试、看医生调理、陪家人', ji: '过度依赖别人、拖延' }
+};
+const MOON_HOUSE_DAY = ['', '情绪外放，在意别人怎么看你，适合打扮、展现自己。', '关注钱和物质，容易想买东西，适合理财。',
+  '讯息多、话也多，适合联络、短途出门、处理杂事。', '想待在家、想念家人，适合整理家务、陪家人。',
+  '想玩、想恋爱，适合约会、娱乐、创作。', '被琐事包围，适合清工作清单、照顾身体。',
+  '注意力在别人身上，适合谈合作、陪伴伴侣。', '情绪比较深沉，容易多想；适合处理贷款、保险等财务。',
+  '想往外跑、想学新东西，适合规划旅行、上课。', '在意表现与成就，适合工作冲刺、见上司。',
+  '想和朋友在一起，适合社交、参加团体活动。', '容易累、想独处，早点休息，适合放空和反省。'];
+const HOUR_RANGE = b => { const s = (b * 2 + 23) % 24; return `${s}–${(s + 2) % 24}点`; };
+
 // ---------- 命盘 ----------
 function computeChart(p) {
   const [y, mo, d] = p.date.split('-').map(Number);
@@ -348,16 +418,41 @@ function computeWeek(ch, monday) {
     let sc = 0; const notes = [];
     const se = stemEl(s);
     if (ch.fav.includes(se)) { sc += 1.5; } else if (ch.unfav.includes(se)) { sc -= 1; }
-    if ((b + natalDayB) % 12 === 1) { sc += 2; notes.push('与日支六合，人缘好、易得帮助'); }
-    else if (b !== natalDayB && b % 4 === natalDayB % 4) { sc += 1; notes.push('与日支三合，做事较顺'); }
-    if (Math.abs(b - natalDayB) === 6) { sc -= 2; notes.push('与日支相冲，易有变动，凡事多留余地'); }
-    if (Math.abs(b - natalYearB) === 6) { sc -= 1; notes.push('冲年支（生肖），出行与家事多留意'); }
+    // 流日地支与命盘四支的合冲刑害
+    const events = [];
+    for (const [pos, pl] of [['day', ch.pillars.day], ['month', ch.pillars.month], ['year', ch.pillars.year], ['hour', ch.pillars.hour]]) {
+      if (!pl) continue;
+      const r = branchRel(b, pl[1]); if (!r) continue;
+      const w = { day: 1, month: .6, year: .5, hour: .4 }[pos];
+      sc += { 六合: 2, 三合: 1, 冲: -2, 刑: -.8, 害: -.8 }[r] * w;
+      events.push({ pos, rel: r, text: REL_TEXT[r](pos) });
+    }
+    if (s === ch.pillars.day[0] && b === natalDayB) { sc -= .5; events.push({ pos: 'day', rel: '伏吟', text: '流日与你的日柱相同（伏吟），心情容易反复、旧事重提，适合整理而不是开新局。' }); }
+    if ((se + 5 - dmEl) % 5 === 3 && Math.abs(b - natalDayB) === 6) { sc -= 1; events.push({ pos: 'day', rel: '天克地冲', text: '天克地冲日：外在压力和内在情绪同时被触动，重大决定能延就延，出入注意安全。' }); }
+    // 神煞
+    const marks = [];
+    for (const k of SHENSHA_ORDER) if (SHENSHA[k].hit(ch, b)) { marks.push(k); sc += SHENSHA[k].w; }
     const asp = ASPECT((moonS - ch.sunSign + 12) % 12);
     sc += asp[1];
-    if (ch.moonSign != null) { const a2 = ASPECT((moonS - ch.moonSign + 12) % 12); sc += a2[1] * 0.5; }
+    let asp2 = null;
+    if (ch.moonSign != null) { asp2 = ASPECT((moonS - ch.moonSign + 12) % 12); sc += asp2[1] * 0.5; }
     const house = (moonS - refSign + 12) % 12 + 1;
     const theme = { 2: '财', 8: '财', 5: '爱', 7: '爱', 10: '业', 6: '健', 12: '健' }[house];
-    days.push({ dt, s, b, moonS, house, theme, sc, notes, god: tenGod(ch.dm, s) });
+    const god = tenGod(ch.dm, s);
+    // 吉时：与流日地支、命盘日支的关系 + 贵人 + 喜用五行
+    const hours = [];
+    for (let hb = 2; hb < 12; hb++) { // 跳过子、丑时（23–3 点，多在睡觉）
+      let v = 0;
+      const rd = branchRel(hb, b), rn = branchRel(hb, natalDayB);
+      if (rd === '六合' || rd === '三合') v += 1.5; if (rd === '冲') v -= 3;
+      if (rn === '六合' || rn === '三合') v += 1; if (rn === '冲') v -= 2;
+      if (SHENSHA.天乙贵人.hit(ch, hb)) v += 2;
+      if (ch.fav.includes(BRANCH_EL[hb])) v += 1; else if (ch.unfav.includes(BRANCH_EL[hb])) v -= .5;
+      hours.push([v, hb]);
+    }
+    const goodHours = hours.sort((x, y) => y[0] - x[0] || x[1] - y[1]).slice(0, 2).map(x => x[1]).sort((x, y) => x - y);
+    const seed = (jdn * 7 + ch.dm * 3 + b) >>> 0;
+    days.push({ dt, s, b, jdn, moonS, house, theme, sc, notes, god, events, marks, asp, asp2, goodHours, seed });
   }
   const mid = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 3, 12);
   const ym = yearMonthPillars(mid.getTime());
@@ -457,15 +552,36 @@ function renderChart(ch) {
 function renderWeek(ch, w, monday) {
   const end = new Date(monday); end.setDate(end.getDate() + 6);
   const hx = w.hex, hx2 = w.hex2;
-  const rows = w.days.map(d => {
-    const lv = d.sc >= 2 ? ['吉', 'good'] : d.sc >= 0 ? ['平', 'neu'] : ['留意', 'bad'];
-    const today = new Date(); const isToday = d.dt.toDateString() === today.toDateString();
-    const themeTxt = { 财: '💰 财务', 爱: '💗 感情', 业: '💼 事业', 健: '🩺 身心' }[d.theme] || '';
-    return `<tr${isToday ? ' class="today"' : ''}><td>${fmtD(d.dt)} 周${WEEKDAYS[d.dt.getDay()]}</td>
-      <td>${gz(d.s, d.b)}<br><small>${d.god}</small></td>
-      <td>${SIGN_GLYPH[d.moonS]} ${SIGNS[d.moonS]}<br><small>第${d.house}宫 ${themeTxt}</small></td>
-      <td><span class="tag ${lv[1]}">${lv[0]}</span></td>
-      <td style="text-align:left;font-size:13px">${d.notes.join('；') || (d.sc >= 2 ? '整体顺，适合推进重要的事' : d.sc >= 0 ? '平稳，按部就班' : '能量较弱，少做重大决定')}</td></tr>`;
+  const todayStr = new Date().toDateString();
+  const hasToday = w.days.some(d => d.dt.toDateString() === todayStr);
+  const lvOf = d => d.sc >= 2 ? ['吉', 'good'] : d.sc >= 0 ? ['平', 'neu'] : ['留意', 'bad'];
+  const strip = w.days.map(d => {
+    const lv = lvOf(d), isToday = d.dt.toDateString() === todayStr;
+    return `<a class="day-chip${isToday ? ' today' : ''}" href="#fd${d.jdn}"><small>周${WEEKDAYS[d.dt.getDay()]}</small><b>${d.dt.getDate()}</b><span class="tag ${lv[1]}">${lv[0]}</span></a>`;
+  }).join('');
+  const aspTxt = a => !a || !a[0] ? '' : ({ 合相: '能量集中，做回自己最自在', 三分: '心情顺、做事有手感', 六分: '心情顺、做事有手感',
+    四分: '情绪容易紧绷，别跟自己过不去', 对冲: '容易被别人的情绪影响，多沟通少猜测' })[a[0]];
+  const rows = w.days.map((d, i) => {
+    const lv = lvOf(d), isToday = d.dt.toDateString() === todayStr;
+    const G = GOD_DAY[d.god];
+    const pick = [G.may[d.seed % 3], G.may[(d.seed + 1) % 3]];
+    const evs = d.events.slice(0, 3).map(e => `<li><span class="rel ${['冲', '刑', '害', '伏吟', '天克地冲'].includes(e.rel) ? 'bad' : 'good'}">${e.rel}</span>${e.text}</li>`).join('');
+    const ss = d.marks.map(k => `<li><span class="rel ${SHENSHA[k].w < 0 ? 'bad' : 'good'}">${k}</span>${SHENSHA[k].tip}</li>`).join('');
+    const badges = d.marks.map(k => `<span class="ss">${k}</span>`).join('');
+    const moonLine = `月亮在 <b>${SIGN_GLYPH[d.moonS]} ${SIGNS[d.moonS]}座</b>，走到你的第 ${d.house} 宫：${MOON_HOUSE_DAY[d.house]}`
+      + (aspTxt(d.asp) ? `和你的太阳${SIGNS[ch.sunSign]}座呈${d.asp[0]}，${aspTxt(d.asp)}。` : '');
+    return `<details class="day-card" id="fd${d.jdn}"${isToday || (!hasToday && i === 0) ? ' open' : ''}>
+      <summary><span class="dc-date">${fmtD(d.dt)} 周${WEEKDAYS[d.dt.getDay()]}${isToday ? ' · 今天' : ''}</span>
+        <span class="tag ${lv[1]}">${lv[0]}</span>
+        <span class="dc-head">${gz(d.s, d.b)}日 · <b>${d.god}</b>：${G.tag}</span>${badges}</summary>
+      <div class="dc-body">
+        <p class="dc-sec">🔮 今天可能遇到</p>
+        <ul>${pick.map(t => `<li>${t}</li>`).join('')}${evs}${ss}</ul>
+        <p class="dc-sec">🌙 情绪与星象</p>
+        <p>${moonLine}</p>
+        <p class="dc-yj"><span class="tag good">宜</span>${G.yi}　<span class="tag bad">忌</span>${G.ji}</p>
+        <p class="dc-yj"><span class="tag neu">吉时</span>${d.goodHours.map(h => `${BRANCHES[h]}时（${HOUR_RANGE(h)}）`).join('、')}</p>
+      </div></details>`;
   }).join('');
   const fav = ch.fav[0], luck = EL_LUCK[fav];
   const dayList = arr => arr.map(d => `${fmtD(d.dt)}（周${WEEKDAYS[d.dt.getDay()]}）`).join('、');
@@ -493,9 +609,11 @@ function renderWeek(ch, w, monday) {
           : ch.unfav.includes(stemEl(w.ym.month[0])) ? '不是你的喜用五行，做事多一分耐心。' : '对你影响中性。'}</p>
         <h3>✨ 星象</h3>
         <p>太阳本周在 <b>${SIGNS[w.sunSignNow]}座</b>，落在你（以${refName}${SIGNS[ch.ascSign != null ? ch.ascSign : ch.sunSign]}起算）的<b>第 ${w.sunHouse} 宫：${HOUSE_TOPIC[w.sunHouse]}</b>。${HOUSE_TIP[w.sunHouse]}</p>
-        <p>月亮约两天半换一个星座，每天的情绪重点见下表。</p>
-        <h3>📅 每日一览</h3>
-        <div class="table-wrap"><table class="week-table"><tr><th>日期</th><th>日柱</th><th>月亮</th><th>评级</th><th>提示</th></tr>${rows}</table></div>
+        <p>月亮约两天半换一个星座，每天的情绪重点见下面的每日细解。</p>
+        <h3>📅 每日细解</h3>
+        <div class="day-strip">${strip}</div>
+        <p class="hint" style="margin:6px 0">点开每一天，看当天的十神、和你命盘的合冲、神煞与月亮位置，推算可能遇到的事。</p>
+        ${rows}
         <h3>🍀 本周建议</h3>
         ${w.best.length ? `<p><span class="tag good">好日子</span>${dayList(w.best)}，适合安排重要的事。</p>` : ''}
         ${w.worst.length ? `<p><span class="tag bad">留意</span>${dayList(w.worst)}，少做重大决定，多留余地。</p>` : ''}
@@ -532,8 +650,24 @@ css.textContent = `
   .hexfig { display:flex; flex-direction:column; gap:6px; width:86px; padding:6px; }
   .hexfig .hl { display:flex; gap:12px; height:10px; } .hexfig .hl span { flex:1; background:currentColor; border-radius:2px; }
   .hexfig .hl i { width:0; } .hexfig .hl.mv span { background:var(--bad); }
-  .week-table td, .week-table th { padding:6px; font-size:14px; } .week-table small { opacity:.75; font-size:12px; }
-  .week-table tr.today td { background:rgba(127,127,127,.14); font-weight:700; }
+  .day-strip { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+  .day-chip { display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 0; border-radius:8px;
+    background:rgba(127,127,127,.1); color:inherit; text-decoration:none; font-family:-apple-system,"Microsoft YaHei",sans-serif; }
+  .day-chip small { font-size:11px; opacity:.75; } .day-chip b { font-size:17px; line-height:1.1; }
+  .day-chip .tag { margin:0; font-size:11px; padding:0 4px; }
+  .day-chip.today { outline:2px solid currentColor; }
+  .day-card { border:1px solid rgba(127,127,127,.35); border-radius:8px; margin:8px 0; background:rgba(127,127,127,.06); }
+  .jie .day-card summary { font-size:15px; font-weight:400; padding:10px 12px; margin:0; display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; }
+  .day-card[open] summary { border-bottom:1px dashed rgba(127,127,127,.4); }
+  .dc-date { font-weight:700; min-width:92px; } .dc-head { flex:1 1 200px; }
+  .ss { font-size:11px; border:1px solid currentColor; border-radius:999px; padding:0 6px; opacity:.85; font-family:-apple-system,"Microsoft YaHei",sans-serif; }
+  .dc-body { padding:4px 14px 10px; font-size:15px; }
+  .dc-body ul { margin:4px 0 8px; padding-left:20px; } .dc-body li { margin:4px 0; line-height:1.7; }
+  .dc-sec { font-weight:700; margin:8px 0 2px !important; }
+  .dc-yj { margin:6px 0 !important; }
+  .rel { display:inline-block; font-size:12px; font-weight:700; border-radius:4px; padding:0 5px; margin-right:6px; color:#fff;
+    font-family:-apple-system,"Microsoft YaHei",sans-serif; }
+  .rel.good { background:var(--good); } .rel.bad { background:var(--bad); }
   .week-nav { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
 `;
 document.head.appendChild(css);
@@ -647,6 +781,12 @@ function showWeek() {
   $f('fThis').textContent = weekOffset === 0 ? '本周' : '回到本周';
 }
 
+root.addEventListener('click', e => {
+  const a = e.target.closest('.day-chip'); if (!a) return;
+  e.preventDefault();
+  const c = document.getElementById(a.getAttribute('href').slice(1));
+  if (c) { c.open = true; c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+});
 $f('fCity').onchange = syncForm; $f('fNoTime').onchange = syncForm;
 $f('fGo').onclick = () => { weekOffset = 0; run(); $f('fChartCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 $f('fPrev').onclick = () => { weekOffset--; showWeek(); };
