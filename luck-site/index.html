@@ -170,12 +170,104 @@
   details summary { cursor: pointer; font-weight: 700; font-size: 18px; }
   .jie details summary.more { font-size: 14px; font-weight: 600; margin: 6px 0; opacity: .85; }
   details[open] summary { margin-bottom: 12px; }
+
+  /* ===== 视觉升级：星空 · 紫金主题 ===== */
+  :root { --accent: #7b4dff; --accent2: #d94fa8; --glow: rgba(123,77,255,.22); --bg: #f6f3fb; --border: #e7e1f3; --chip: #f0ecf8;
+    --card: rgba(255,255,255,.94); --shadow: 0 6px 24px rgba(76,48,140,.08), 0 1px 2px rgba(76,48,140,.06); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --accent: #9d7bff; --accent2: #ff7ac6; --glow: rgba(157,123,255,.28); --bg: #0e0b1c; --card: rgba(30,25,52,.92);
+    --border: #2f2850; --chip: #262043; --shadow: 0 8px 30px rgba(0,0,0,.35); } }
+  :root[data-theme="dark"] { --accent: #9d7bff; --accent2: #ff7ac6; --glow: rgba(157,123,255,.28); --bg: #0e0b1c; --card: rgba(30,25,52,.92);
+    --border: #2f2850; --chip: #262043; --shadow: 0 8px 30px rgba(0,0,0,.35); }
+  body { background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(123,77,255,.16), transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, rgba(217,79,168,.12), transparent 60%),
+      radial-gradient(800px 600px at 50% 120%, rgba(240,180,60,.10), transparent 60%), var(--bg);
+    background-attachment: fixed; min-height: 100vh; }
+  body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .5;
+    background-image: radial-gradient(1.5px 1.5px at 20px 30px, var(--accent) 50%, transparent 51%),
+      radial-gradient(1px 1px at 140px 80px, var(--gold) 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 260px 160px, var(--accent2) 50%, transparent 51%),
+      radial-gradient(1px 1px at 90px 220px, var(--accent) 50%, transparent 51%);
+    background-size: 320px 260px; animation: twinkle 6s ease-in-out infinite alternate; }
+  @keyframes twinkle { from { opacity: .18; } to { opacity: .45; } }
+  .container { position: relative; z-index: 1; }
+
+  .hero { position: relative; overflow: hidden; border-radius: 20px; padding: 26px 22px 18px; margin-bottom: 14px; color: #fff;
+    background: linear-gradient(135deg, #3b1f8f 0%, #7b4dff 45%, #d94fa8 100%); box-shadow: 0 12px 36px rgba(91,52,200,.3); }
+  .hero::after { content: "☯"; position: absolute; right: -18px; top: -30px; font-size: 150px; opacity: .1; animation: spin 40s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .hero h1 { font-size: 28px; letter-spacing: 3px; margin: 0; text-shadow: 0 2px 12px rgba(0,0,0,.2); }
+  .hero .tagline { margin: 6px 0 0; opacity: .88; font-size: 14px; letter-spacing: 1px; }
+  .hero .orbs { margin-top: 10px; font-size: 13px; opacity: .9; display: flex; gap: 8px; flex-wrap: wrap; }
+  .hero .orbs span { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.25); border-radius: 999px; padding: 2px 10px; backdrop-filter: blur(4px); }
+
+  .tabs { position: sticky; top: 8px; z-index: 5; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 5px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 999px; box-shadow: var(--shadow);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); margin: 0 0 14px; }
+  .tabs button { background: transparent; color: var(--text); border-radius: 999px; padding: 10px 8px; font-size: 15px; transition: all .25s; }
+  .tabs button.on { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; box-shadow: 0 4px 14px var(--glow); }
+  .tabs button:not(.on):hover { background: var(--chip); filter: none; }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px; box-shadow: var(--shadow);
+    animation: rise .45s ease both; transition: transform .2s, box-shadow .2s; }
+  .card:hover { box-shadow: 0 10px 32px var(--glow); }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .card h2 { display: flex; align-items: center; gap: 8px; }
+  .card h2::before { content: ""; width: 6px; height: 20px; border-radius: 3px; background: linear-gradient(var(--accent), var(--accent2)); flex: none; }
+  .subtitle { text-align: center; font-size: 14px; }
+
+  button { border-radius: 12px; background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: 0 4px 14px var(--glow);
+    transition: transform .15s, box-shadow .2s, filter .2s; }
+  button:hover { filter: brightness(1.06); transform: translateY(-1px); }
+  button:active { transform: translateY(1px) scale(.98); }
+  button.secondary, .seg button, .sugg-tabs button, .mood button, .sugg, .diary-item .x, .tabs button:not(.on) { box-shadow: none; }
+  button.secondary { background: var(--chip); }
+  .sugg-tabs button.on, .mood button.on { background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+  .seg { border-radius: 12px; } .seg button { border-radius: 9px; }
+  .seg button.on { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+  .mood button, .sugg-tabs button { border-radius: 999px; }
+  .input-row input, textarea, .f-grid input, .f-grid select, #fProfiles { border-radius: 12px !important; transition: border-color .2s, box-shadow .2s; }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent) !important; box-shadow: 0 0 0 4px var(--glow); }
+
+  .score { font-size: 52px; text-shadow: 0 4px 18px currentColor; }
+  .verdict { box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+  .bar { height: 12px; } .bar > span { transition: width .9s cubic-bezier(.2,.8,.2,1); box-shadow: 0 0 12px currentColor; }
+  .energy { border-radius: 999px; height: 24px; }
+  .chip { border-radius: 8px; }
+  .pair { border-radius: 12px; transition: transform .15s; } .pair:hover { transform: translateY(-2px); }
+  .tally div { border-radius: 10px; }
+  .sugg { border-radius: 14px; transition: transform .15s, border-color .2s, box-shadow .2s; }
+  .sugg:hover { transform: translateY(-2px); box-shadow: 0 6px 18px var(--glow); }
+
+  .slip { border-radius: 16px; border-width: 1px; position: relative; box-shadow: inset 0 0 0 4px var(--paper), inset 0 0 0 5px var(--ink);
+    background-image: radial-gradient(circle at 100% 0, rgba(183,121,31,.14), transparent 40%), radial-gradient(circle at 0 100%, rgba(183,121,31,.12), transparent 40%); }
+  .jie h3 { border-bottom-style: dotted; }
+  .jie h3::before { content: "✦ "; color: var(--gold); }
+
+  .day-chip { transition: transform .15s, background .2s; } .day-chip:hover { transform: translateY(-2px); background: var(--glow); }
+  .day-card { border-radius: 12px !important; transition: box-shadow .2s; }
+  .day-card[open] { box-shadow: 0 4px 16px var(--glow); }
+  table { border-radius: 10px; overflow: hidden; }
+  th { background: var(--chip); }
+  details summary { transition: color .2s; } details summary:hover { color: var(--accent); }
+  .footer-note { text-align: center; color: var(--muted); font-size: 12px; margin-top: 18px; opacity: .8; }
+
+  @media (max-width: 520px) {
+    .hero { padding: 20px 16px 14px; border-radius: 16px; } .hero h1 { font-size: 22px; letter-spacing: 2px; }
+    .tabs button { font-size: 13px; padding: 9px 4px; } .card { padding: 16px; border-radius: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
 <body>
 <div class="container">
-  <h1>数字能量 · 周公解梦</h1>
+  <header class="hero">
+    <h1>✨ 数字能量 · 周公解梦</h1>
+    <p class="tagline">读懂名字的磁场，听懂梦的低语，看清一周的运势</p>
+    <div class="orbs"><span>🔢 八星磁场</span><span>🌙 周公解梦</span><span>☯ 易经 · 八字 · 星座</span></div>
+  </header>
   <div class="tabs" id="mainTabs">
     <button data-view="numView" class="on">🔢 数字能量</button>
     <button data-view="dreamView">🌙 周公解梦</button>
